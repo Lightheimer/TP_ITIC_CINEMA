@@ -39,13 +39,16 @@ function afficherFilms(films) {
         <article class="carte-film">
             <span class="badge">${echapper(f.genre || "Sans genre")}</span>
             ${f.catalogueId ? `<span class="badge">Au catalogue</span>` : ""}
+            ${!estSorti(f) ? `<span class="badge badge-gris">${f.dateSortie ? "Sortie le " + dateFr(f.dateSortie) : "Date de sortie à renseigner"}</span>` : ""}
             <h3>${echapper(f.titre)}</h3>
             <p class="meta">${echapper(f.realisateur || "Réalisateur non renseigné")} · ${formaterDuree(f.duree)} · ${f.dateSortie ? f.dateSortie.slice(0, 4) : "—"}</p>
             <p class="synopsis">${echapper(f.synopsis || "")}</p>
             <div class="actions">
                 ${f.catalogueId
                     ? `<button class="btn-secondaire btn-petit" onclick="retirerDuCatalogue(${f.id})">Retirer du catalogue</button>`
-                    : `<button class="btn-petit" onclick="ajouterAuCatalogue(${f.id})">Ajouter au catalogue</button>`}
+                    : estSorti(f)
+                        ? `<button class="btn-petit" onclick="ajouterAuCatalogue(${f.id})">Ajouter au catalogue</button>`
+                        : `<button class="btn-petit" disabled title="${echapper(raisonPasAuCatalogue(f))}">Ajouter au catalogue</button>`}
                 <button class="btn-secondaire btn-petit" onclick="voirFilm(${f.id})">Détail</button>
                 <button class="btn-secondaire btn-petit" onclick="preparerModification(${f.id})">Modifier</button>
                 <button class="btn-danger btn-petit" onclick="supprimerFilm(${f.id})">Supprimer</button>
@@ -110,20 +113,41 @@ async function enregistrerFilm(event) {
         afficherErreur("erreur-film", "Le titre est obligatoire et la durée doit être supérieure à 0 minute.");
         return;
     }
-
-    try {
-        if (id) {
-            await api.films.modifier(id, film);
-            notifier("Film modifié.");
-        } else {
-            await api.films.creer(film);
-            notifier("Film ajouté à la liste.");
-        }
-        reinitialiserFormulaire();
-        chargerFilms();
-    } catch (e) {
-        afficherErreur("erreur-film", e.message);
+    if (film.titre.length > 150) {
+        afficherErreur("erreur-film", "Le titre ne doit pas dépasser 150 caractères.");
+        return;
     }
+    if (film.duree > 600) {
+        afficherErreur("erreur-film", "La durée ne peut pas dépasser 600 minutes (10 h).");
+        return;
+    }
+    if (film.dateSortie && film.dateSortie < "1888-01-01") {
+        afficherErreur("erreur-film", "Date de sortie invalide : elle ne peut pas être antérieure à 1888.");
+        return;
+    }
+    // Un film du catalogue doit rester un film déjà sorti
+    const actuel = filmsAffiches.find(x => String(x.id) === String(id));
+    if (actuel && actuel.catalogueId && !estSorti(film)) {
+        afficherErreur("erreur-film",
+            "Ce film est au catalogue : sa date de sortie doit être renseignée et déjà passée. Retirez-le d'abord du catalogue.");
+        return;
+    }
+
+    await pendantEnvoi("btn-enregistrer", async () => {
+        try {
+            if (id) {
+                await api.films.modifier(id, film);
+                notifier("Film modifié.");
+            } else {
+                await api.films.creer(film);
+                notifier("Film ajouté à la liste.");
+            }
+            reinitialiserFormulaire();
+            chargerFilms();
+        } catch (e) {
+            afficherErreur("erreur-film", e.message);
+        }
+    });
 }
 
 async function supprimerFilm(id) {
@@ -138,7 +162,19 @@ async function supprimerFilm(id) {
     }
 }
 
+// Seul un film déjà sorti peut entrer au catalogue
+function raisonPasAuCatalogue(f) {
+    return f.dateSortie
+        ? `« ${f.titre} » sort le ${dateFr(f.dateSortie)} : il pourra être ajouté au catalogue à partir de cette date.`
+        : `Renseignez la date de sortie de « ${f.titre} » avant de l'ajouter au catalogue.`;
+}
+
 async function ajouterAuCatalogue(id) {
+    const f = filmsAffiches.find(x => x.id === id);
+    if (f && !estSorti(f)) {
+        notifier(raisonPasAuCatalogue(f), "erreur");
+        return;
+    }
     try {
         await api.catalogue.ajouter(id);
         notifier("Film ajouté au catalogue.");

@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface FilmRepository extends JpaRepository<Film, Long> {
     List<Film> findByTitleContainingIgnoreCaseOrGenreContainingIgnoreCase(String title, String genre);
+
+    List<Film> findByTitleIgnoreCase(String title);
 }

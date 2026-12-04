@@ -95,6 +95,8 @@ button {
     color: #1a1407;
 }
 button:hover { filter: brightness(1.08); }
+button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+.badge-gris { background: rgba(255, 255, 255, 0.08); color: var(--discret); }
 .btn-secondaire { background: var(--panneau-2); color: var(--texte); border: 1px solid var(--bordure); }
 .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
 .btn-petit { padding: 5px 10px; font-size: 0.85rem; }

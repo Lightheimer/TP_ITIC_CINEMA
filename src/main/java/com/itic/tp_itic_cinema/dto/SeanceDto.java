@@ -1,7 +1,10 @@
 package com.itic.tp_itic_cinema.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.OptBoolean;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
@@ -20,7 +23,7 @@ public class SeanceDto {
     private Long salleId;
     private String salleNom;
 
-    @JsonFormat(pattern = "yyyy-M-d")
+    @JsonFormat(pattern = "uuuu-M-d", lenient = OptBoolean.FALSE) // refuse les dates impossibles (31/02)
     @NotNull(message = "La date est obligatoire")
     private LocalDate date;
 
@@ -30,7 +33,9 @@ public class SeanceDto {
     private LocalDateTime dateHeureFin;
 
     @NotNull(message = "Le tarif est obligatoire")
-    @DecimalMin(value = "0.0", message = "Le tarif doit être positif")
+    @DecimalMin(value = "0.0", inclusive = false, message = "Le tarif doit être supérieur à 0 €")
+    @DecimalMax(value = "100.0", message = "Le tarif ne peut pas dépasser 100 €")
+    @Digits(integer = 3, fraction = 2, message = "Le tarif doit avoir au maximum 2 décimales")
     private BigDecimal tarif;
 
     public Long getId() { return id; }

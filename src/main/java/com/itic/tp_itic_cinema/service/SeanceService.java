@@ -12,12 +12,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
 @Transactional
 public class SeanceService {
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH:mm");
+
     private final SeanceRepository seanceRepository;
     private final FilmRepository filmRepository;
     private final SalleRepository salleRepository;
@@ -60,10 +65,7 @@ public class SeanceService {
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
-        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La séance ne peut pas être planifiée dans le passé");
-        checkOverlapWithAnotherSeance(seance);
+        verifierRegles(seance);
         return toDto(seanceRepository.save(seance));
     }
 
@@ -71,18 +73,14 @@ public class SeanceService {
     public SeanceDto updateSeance(Long id, SeanceDto dto) {
         Seance seance = seanceRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Séance introuvable"));
+        verifierPasCommencee(seance, "modifiée");
         seance.setFilm(findFilm(dto.getFilmId()));
         seance.setSalle(findSalle(dto.getSalleId()));
         seance.setDate(dto.getDate());
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
-        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La séance ne peut pas être planifiée dans le passé");
-
-        checkOverlapWithAnotherSeance(seance);
-
+        verifierRegles(seance);
         return toDto(seanceRepository.save(seance));
     }
 
@@ -90,6 +88,7 @@ public class SeanceService {
     public void deleteSeance(Long id) {
         Seance seance = seanceRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Séance introuvable"));
+        verifierPasCommencee(seance, "annulée");
         seanceRepository.delete(seance);
     }
 
@@ -118,6 +117,40 @@ public class SeanceService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Salle introuvable"));
     }
 
+    // Une séance commencée ou terminée fait partie de l'historique : on n'y touche plus
+    private void verifierPasCommencee(Seance seance, String action) {
+        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cette séance a déjà commencé ou est terminée : elle ne peut plus être " + action);
+        }
+    }
+
+    // Toutes les règles d'une séance, vérifiées à la création ET à la modification
+    private void verifierRegles(Seance seance) {
+        // RG-04 : pas de séance dans le passé
+        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée dans le passé");
+        }
+
+        // Un film ne peut pas être projeté avant sa date de sortie
+        LocalDate sortie = seance.getFilm().getReleaseDate();
+        if (sortie != null && seance.getDate().isBefore(sortie)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "« " + seance.getFilm().getTitle() + " » sort le " + sortie.format(FORMAT_DATE)
+                    + " : impossible de programmer une séance avant cette date");
+        }
+
+        // Pas de programmation à plus d'un an (évite les erreurs de saisie, ex. 2062 au lieu de 2026)
+        if (seance.getDate().isAfter(LocalDate.now().plusYears(1))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Une séance ne peut pas être programmée plus d'un an à l'avance");
+        }
+
+        // RG-03 : la salle ne doit pas être occupée
+        checkOverlapWithAnotherSeance(seance);
+    }
+
     private void checkOverlapWithAnotherSeance(Seance seance) {
         LocalDateTime fin = seance.getDateHeureFin();
         for (Seance existing : seanceRepository.findBySalleId(seance.getSalle().getId())) {
@@ -127,7 +160,9 @@ public class SeanceService {
             if (existing.getDateHeureDebut().isBefore(fin)
                 && existing.getDateHeureFin().isAfter(seance.getDateHeureDebut())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "La salle est déjà occupée sur ce créneau");
+                        "La salle est déjà occupée sur ce créneau (« " + existing.getFilm().getTitle()
+                        + " » de " + existing.getHeure().format(FORMAT_HEURE)
+                        + " à " + existing.getDateHeureFin().toLocalTime().format(FORMAT_HEURE) + ")");
             }
         }
     }

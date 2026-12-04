@@ -22,7 +22,7 @@
             <div class="grille-formulaire">
                 <div>
                     <label for="film-titre">Titre *</label>
-                    <input type="text" id="film-titre" required>
+                    <input type="text" id="film-titre" maxlength="150" required>
                 </div>
                 <div>
                     <label for="film-realisateur">Réalisateur</label>
@@ -30,7 +30,7 @@
                 </div>
                 <div>
                     <label for="film-duree">Durée (minutes) *</label>
-                    <input type="number" id="film-duree" min="1" required>
+                    <input type="number" id="film-duree" min="1" max="600" required>
                 </div>
                 <div>
                     <label for="film-genre">Genre</label>
@@ -38,7 +38,7 @@
                 </div>
                 <div>
                     <label for="film-date">Date de sortie</label>
-                    <input type="date" id="film-date">
+                    <input type="date" id="film-date" min="1888-01-01">
                 </div>
                 <div class="pleine-largeur">
                     <label for="film-synopsis">Synopsis</label>

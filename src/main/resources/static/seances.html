@@ -38,9 +38,10 @@
                 </div>
                 <div>
                     <label for="seance-tarif">Tarif (€) *</label>
-                    <input type="number" id="seance-tarif" step="0.10" min="0" value="10" required>
+                    <input type="number" id="seance-tarif" step="0.01" min="0.01" max="100" value="10" required>
                 </div>
             </div>
+            <p id="info-sortie" class="aide"></p>
             <p id="fin-prevue" class="aide"></p>
             <div class="actions">
                 <button type="submit" id="btn-enregistrer">Programmer la séance</button>

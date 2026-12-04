@@ -1,8 +1,11 @@
 package com.itic.tp_itic_cinema.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.OptBoolean;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
@@ -10,13 +13,15 @@ public class FilmDto {
     private Long id;
 
     @NotBlank(message = "Le titre est obligatoire")
+    @Size(max = 150, message = "Le titre ne doit pas dépasser 150 caractères")
     private String title;
 
     @Min(value = 1, message = "La durée doit être supérieure à 0")
+    @Max(value = 600, message = "La durée ne peut pas dépasser 600 minutes (10 h)")
     private int duration;
 
     private String genre;
-    @JsonFormat(pattern = "yyyy-M-d")
+    @JsonFormat(pattern = "uuuu-M-d", lenient = OptBoolean.FALSE) // refuse les dates impossibles (31/02)
     private LocalDate releaseDate;
     private String description;
 

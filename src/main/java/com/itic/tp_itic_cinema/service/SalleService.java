@@ -34,11 +34,12 @@ public class SalleService {
 
     @Transactional
     public SalleDto CreateNewSalle(SalleDto dto) {
-        if (salleRepository.existsByNom(dto.getNom())) {
+        String nom = dto.getNom().trim();
+        if (salleRepository.existsByNomIgnoreCase(nom)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Une salle avec ce nom existe déjà");
         }
         Salle salle = new Salle();
-        salle.setNom(dto.getNom());
+        salle.setNom(nom);
         salle.setCapacite(dto.getCapacite());
         salle.setEquipement(dto.getEquipement());
         return toDto(salleRepository.save(salle));
@@ -47,12 +48,13 @@ public class SalleService {
     @Transactional
     public SalleDto updateSalle(Long id, SalleDto dto) {
         Salle salle = findSalle(id);
-        salleRepository.findByNom(dto.getNom()).ifPresent(existing -> {
+        String nom = dto.getNom().trim();
+        salleRepository.findByNomIgnoreCase(nom).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Une salle avec ce nom existe déjà");
             }
         });
-        salle.setNom(dto.getNom());
+        salle.setNom(nom);
         salle.setCapacite(dto.getCapacite());
         salle.setEquipement(dto.getEquipement());
         return toDto(salleRepository.save(salle));

@@ -56,7 +56,41 @@ function remplirSelect(idSelect, elements, getValeur, getTexte, premierChoix) {
     const choixActuel = select.value;
     select.innerHTML = (premierChoix ? `<option value="">${premierChoix}</option>` : "")
         + elements.map(e => `<option value="${getValeur(e)}">${echapper(getTexte(e))}</option>`).join("");
-    select.value = choixActuel;
+    // On garde le choix précédent seulement s'il existe encore ; sinon le navigateur
+    // laisserait le select vide (valeur "") au lieu de choisir la première option
+    if ([...select.options].some(o => o.value === choixActuel)) {
+        select.value = choixActuel;
+    }
+}
+
+// Dates au format AAAA-MM-JJ (celui des <input type="date">), à l'heure locale
+function dateLocaleIso(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function aujourdhuiIso() {
+    return dateLocaleIso(new Date());
+}
+// "2026-12-14" → "14/12/2026"
+function dateFr(iso) {
+    const [a, m, j] = String(iso).split("-");
+    return `${j}/${m}/${a}`;
+}
+
+// Un film est sorti si sa date de sortie est connue et n'est pas dans le futur
+function estSorti(film) {
+    return Boolean(film.dateSortie) && film.dateSortie <= aujourdhuiIso();
+}
+
+// Bloque le bouton pendant l'envoi : un double clic ne crée pas deux fois la même chose
+async function pendantEnvoi(idBouton, action) {
+    const bouton = document.getElementById(idBouton);
+    if (bouton.disabled) return;
+    bouton.disabled = true;
+    try {
+        await action();
+    } finally {
+        bouton.disabled = false;
+    }
 }
 
 // juste en bas les differents f ormats d'affichage

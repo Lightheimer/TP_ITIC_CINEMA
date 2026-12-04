@@ -70,20 +70,37 @@ async function enregistrerSalle(event) {
         afficherErreur("erreur-salle", "Le nom est obligatoire et la capacité doit être supérieure à 0.");
         return;
     }
-
-    try {
-        if (id) {
-            await api.salles.modifier(id, salle);
-            notifier("Salle modifiée.");
-        } else {
-            await api.salles.creer(salle);
-            notifier("Salle ajoutée.");
-        }
-        reinitialiserFormulaire();
-        chargerSalles();
-    } catch (e) {
-        afficherErreur("erreur-salle", e.message);
+    if (!EQUIPEMENTS.includes(salle.equipement)) {
+        afficherErreur("erreur-salle", "Choisissez un équipement dans la liste.");
+        return;
     }
+    if (salle.capacite > 1000) {
+        afficherErreur("erreur-salle", "La capacité ne peut pas dépasser 1000 places.");
+        return;
+    }
+    // Nom unique : « Salle 1 » et « salle 1 » sont la même salle
+    const doublon = sallesAffichees.find(s =>
+        s.nom.trim().toLowerCase() === salle.nom.toLowerCase() && String(s.id) !== String(id));
+    if (doublon) {
+        afficherErreur("erreur-salle", `Une salle s'appelle déjà « ${doublon.nom} ».`);
+        return;
+    }
+
+    await pendantEnvoi("btn-enregistrer", async () => {
+        try {
+            if (id) {
+                await api.salles.modifier(id, salle);
+                notifier("Salle modifiée.");
+            } else {
+                await api.salles.creer(salle);
+                notifier("Salle ajoutée.");
+            }
+            reinitialiserFormulaire();
+            chargerSalles();
+        } catch (e) {
+            afficherErreur("erreur-salle", e.message);
+        }
+    });
 }
 
 async function supprimerSalle(id) {
