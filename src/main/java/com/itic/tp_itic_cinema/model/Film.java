@@ -32,7 +32,7 @@ public class Film {
     private Auteur auteur;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     private Catalogue catalogue;
 
     public Film() {

@@ -1,5 +1,8 @@
 package com.itic.tp_itic_cinema.service;
 
+import com.itic.tp_itic_cinema.dto.CatalogueDto;
+import com.itic.tp_itic_cinema.dto.FilmDto;
+import com.itic.tp_itic_cinema.model.Auteur;
 import com.itic.tp_itic_cinema.model.Catalogue;
 import com.itic.tp_itic_cinema.model.Film;
 import com.itic.tp_itic_cinema.repository.CatalogueRepository;
@@ -23,24 +26,31 @@ public class CatalogueService {
     }
 
     @Transactional(readOnly = true)
-    public Catalogue getCatalogueForDate(LocalDate forDate) {
-        return catalogueRepository.findByForDate(forDate);
+    public CatalogueDto getCatalogueForDate(LocalDate forDate) {
+        Catalogue catalogue = catalogueRepository.findByForDate(forDate);
+        if (catalogue == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Catalogue introuvable");
+        }
+        return toDto(catalogue);
     }
 
-    public Catalogue createCatalogue(LocalDate forDate) {
+    @Transactional
+    public CatalogueDto createCatalogue(LocalDate forDate) {
         Catalogue existing = catalogueRepository.findByForDate(forDate);
         if (existing != null) {
-            return existing;
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un catalogue existe déjà pour cette date");
         }
         Catalogue catalogue = new Catalogue();
         catalogue.setForDate(forDate);
-        return catalogueRepository.save(catalogue);
+        return toDto(catalogueRepository.save(catalogue));
     }
 
-    public Catalogue addFilmToCatalogue(Long catalogueId, Long filmId) {
+    @Transactional
+    public CatalogueDto addFilmToCatalogue(Long catalogueId, Long filmId) {
         Catalogue catalogue = catalogueRepository.findById(catalogueId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Catalogue introuvable"));
-        Film film = findFilm(filmId);
+        Film film = filmRepository.findById(filmId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film introuvable"));
 
         boolean alreadyInCatalogue = catalogue.getFilms().stream()
                 .anyMatch(f -> f.getId().equals(filmId));
@@ -50,22 +60,25 @@ public class CatalogueService {
 
         film.setCatalogue(catalogue);
         filmRepository.save(film);
-        return catalogueRepository.save(catalogue);
+        return toDto(catalogueRepository.save(catalogue));
     }
 
-    public Catalogue deleteFilmFromCatalogue(Long catalogueId, Long filmId) {
+    @Transactional
+    public CatalogueDto deleteFilmFromCatalogue(Long catalogueId, Long filmId) {
         Catalogue catalogue = catalogueRepository.findById(catalogueId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Catalogue introuvable"));
-        Film film = findFilm(filmId);
+        Film film = filmRepository.findById(filmId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film introuvable"));
 
         catalogue.getFilms().removeIf(f -> f.getId().equals(filmId));
         if (film.getCatalogue() != null && film.getCatalogue().getId().equals(catalogueId)) {
             film.setCatalogue(null);
             filmRepository.save(film);
         }
-        return catalogueRepository.save(catalogue);
+        return toDto(catalogueRepository.save(catalogue));
     }
 
+    @Transactional
     public void deleteCatalogue(LocalDate forDate) {
         Catalogue catalogue = catalogueRepository.findByForDate(forDate);
         if (catalogue == null) {
@@ -78,8 +91,32 @@ public class CatalogueService {
         catalogue.getFilms().clear();
         catalogueRepository.delete(catalogue);
     }
-    private Film findFilm(Long id) {
-        return filmRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film introuvable"));
+
+    private CatalogueDto toDto(Catalogue catalogue) {
+        CatalogueDto dto = new CatalogueDto();
+        dto.setId(catalogue.getId());
+        dto.setForDate(catalogue.getForDate());
+        dto.setFilms(catalogue.getFilms().stream().map(this::toFilmDto).toList());
+        return dto;
+    }
+
+    private FilmDto toFilmDto(Film film) {
+        FilmDto dto = new FilmDto();
+        dto.setId(film.getId());
+        dto.setTitle(film.getTitle());
+        dto.setDuration(film.getDuration());
+        dto.setGenre(film.getGenre());
+        dto.setReleaseDate(film.getReleaseDate());
+        dto.setDescription(film.getDescription());
+
+        if (film.getAuteur() != null) {
+            dto.setAuteurId(film.getAuteur().getId());
+            dto.setAuteurNom(film.getAuteur().getNom());
+            dto.setAuteurLastName(film.getAuteur().getPrenom());
+        }
+        if (film.getCatalogue() != null) {
+            dto.setCatalogueId(film.getCatalogue().getId());
+        }
+        return dto;
     }
 }

@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @Entity
@@ -14,17 +13,21 @@ public class Catalogue {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany(mappedBy = "catalogue")
-    private List<Film> films =  new ArrayList<>();
+    @OneToMany(mappedBy = "catalogue", fetch = FetchType.EAGER)
+    private List<Film> films = new ArrayList<>();
 
+    @Column(nullable = false, unique = true)
     private LocalDate forDate;
 
-    public void setForDate(LocalDate forDate) {
-        this.forDate = forDate;
-
+    public Catalogue() {
     }
 
-    public Collection<Film> getFilms() {
-        return films;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public List<Film> getFilms() { return films; }
+    public void setFilms(List<Film> films) { this.films = films; }
+
+    public LocalDate getForDate() { return forDate; }
+    public void setForDate(LocalDate forDate) { this.forDate = forDate; }
 }

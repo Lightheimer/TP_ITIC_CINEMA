@@ -1,7 +1,9 @@
 package com.itic.tp_itic_cinema.controller;
 
-import com.itic.tp_itic_cinema.model.Auteur;
+import com.itic.tp_itic_cinema.dto.AuteurDto;
 import com.itic.tp_itic_cinema.service.AuteurService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,27 +18,29 @@ public class AuteurController {
     }
 
     @GetMapping
-    public List<Auteur> getAllAuteurs() {
+    public List<AuteurDto> getAllAuteurs() {
         return auteurService.getAuteurs();
     }
 
     @GetMapping("/{id}")
-    public Auteur getAuteurById(@PathVariable Long id) {
+    public AuteurDto getAuteurById(@PathVariable Long id) {
         return auteurService.findAuteurById(id);
     }
 
     @PostMapping
-    public Auteur createAuteur( @RequestBody Auteur auteur) {
-        return auteurService.CreateNewAuteur(auteur);
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuteurDto createAuteur(@Valid @RequestBody AuteurDto dto) {
+        return auteurService.CreateNewAuteur(dto);
     }
 
     @PutMapping("/{id}")
-    public Auteur updateAuteur(@PathVariable Long id, @RequestBody Auteur auteur) {
-        return auteurService.update(id, auteur);
+    public AuteurDto updateAuteur(@PathVariable Long id, @Valid @RequestBody AuteurDto dto) {
+        return auteurService.updateAuteur(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAuteur(@PathVariable Long id) {
-        auteurService.delete(id);
+        auteurService.deleteAuteur(id);
     }
 }

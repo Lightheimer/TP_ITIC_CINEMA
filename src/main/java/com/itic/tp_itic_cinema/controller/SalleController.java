@@ -1,6 +1,6 @@
 package com.itic.tp_itic_cinema.controller;
 
-import com.itic.tp_itic_cinema.model.Salle;
+import com.itic.tp_itic_cinema.dto.SalleDto;
 import com.itic.tp_itic_cinema.service.SalleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,24 +18,24 @@ public class SalleController {
     }
 
     @GetMapping
-    public List<Salle> getAllSalles() {
+    public List<SalleDto> getAllSalles() {
         return salleService.findAllSalles();
     }
 
     @GetMapping("/{id}")
-    public Salle getSalleById(@PathVariable Long id) {
+    public SalleDto getSalleById(@PathVariable Long id) {
         return salleService.findSalleById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Salle createSalle(@Valid @RequestBody Salle salle) {
-        return salleService.CreateNewSalle(salle);
+    public SalleDto createSalle(@Valid @RequestBody SalleDto dto) {
+        return salleService.CreateNewSalle(dto);
     }
 
     @PutMapping("/{id}")
-    public Salle updateSalle(@PathVariable Long id, @Valid @RequestBody Salle salle) {
-        return salleService.updateSalle(id, salle);
+    public SalleDto updateSalle(@PathVariable Long id, @Valid @RequestBody SalleDto dto) {
+        return salleService.updateSalle(id, dto);
     }
 
     @DeleteMapping("/{id}")
