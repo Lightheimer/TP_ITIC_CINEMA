@@ -17,6 +17,7 @@ public class FilmDto {
 
     private String genre;
     @JsonFormat(pattern = "yyyy-M-d")
+    @NotBlank(message = "La date de sortie est obligatoire")
     private LocalDate releaseDate;
     private String description;
 

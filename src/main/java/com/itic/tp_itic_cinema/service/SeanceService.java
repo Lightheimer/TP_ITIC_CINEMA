@@ -62,7 +62,8 @@ public class SeanceService {
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
-        if (film.getReleaseDate().isBefore(seance.getDateHeureDebut().toLocalDate()))
+
+        if (seance.getDateHeureDebut().toLocalDate().isBefore(film.getReleaseDate()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La séance ne peut pas être planifiée avant la sortie du film");
 
