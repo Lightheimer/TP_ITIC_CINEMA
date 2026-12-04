@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tableau de bord — Cinéma Lumière</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard">
+<header class="entete">
+    <div class="marque">Cinéma Lumière</div>
+    <nav id="menu"></nav>
+</header>
+
+<main class="conteneur">
+    <h1>Tableau de bord</h1>
+
+    <section class="indicateurs">
+        <div class="indicateur">
+            <div class="valeur" id="nb-films">–</div>
+            <div class="libelle">films à l'affiche</div>
+        </div>
+        <div class="indicateur">
+            <div class="valeur" id="nb-salles">–</div>
+            <div class="libelle">salles actives</div>
+        </div>
+        <div class="indicateur">
+            <div class="valeur" id="nb-seances">–</div>
+            <div class="libelle">séances prévues</div>
+        </div>
+    </section>
+
+    <section class="carte">
+        <h2>Prochaines projections aujourd'hui</h2>
+        <table>
+            <thead>
+            <tr><th>Horaire</th><th>Film</th><th>Salle</th><th>Tarif</th></tr>
+            </thead>
+            <tbody id="prochaines-seances">
+            <tr><td colspan="4" class="vide">Chargement…</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<div id="notifications"></div>
+
+<script src="js/demo.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
