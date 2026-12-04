@@ -2,10 +2,8 @@ package com.itic.tp_itic_cinema.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.OptBoolean;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
@@ -22,6 +20,7 @@ public class FilmDto {
 
     private String genre;
     @JsonFormat(pattern = "uuuu-M-d", lenient = OptBoolean.FALSE) // refuse les dates impossibles (31/02)
+    @NotBlank(message = "La date de sortie est obligatoire")
     private LocalDate releaseDate;
     private String description;
 

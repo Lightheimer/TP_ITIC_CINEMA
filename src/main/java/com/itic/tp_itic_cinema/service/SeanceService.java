@@ -59,13 +59,25 @@ public class SeanceService {
     @Transactional
     public SeanceDto CreateSeance(SeanceDto dto) {
         Seance seance = new Seance();
-        seance.setFilm(findFilm(dto.getFilmId()));
+        var film = findFilm(dto.getFilmId());
+
+
         seance.setSalle(findSalle(dto.getSalleId()));
         seance.setDate(dto.getDate());
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
-        verifierRegles(seance);
+
+        if (seance.getDateHeureDebut().toLocalDate().isBefore(film.getReleaseDate()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée avant la sortie du film");
+
+        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée dans le passé");
+
+        seance.setFilm(film);
+        checkOverlapWithAnotherSeance(seance);
         return toDto(seanceRepository.save(seance));
     }
 
@@ -73,14 +85,24 @@ public class SeanceService {
     public SeanceDto updateSeance(Long id, SeanceDto dto) {
         Seance seance = seanceRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Séance introuvable"));
-        verifierPasCommencee(seance, "modifiée");
-        seance.setFilm(findFilm(dto.getFilmId()));
+        var film = findFilm(dto.getFilmId());
+
         seance.setSalle(findSalle(dto.getSalleId()));
         seance.setDate(dto.getDate());
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
-        verifierRegles(seance);
+        if (film.getReleaseDate().isBefore(seance.getDateHeureDebut().toLocalDate()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée avant la sortie du film");
+
+        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée dans le passé");
+
+        seance.setFilm(film);
+        checkOverlapWithAnotherSeance(seance);
+
         return toDto(seanceRepository.save(seance));
     }
 
@@ -88,7 +110,6 @@ public class SeanceService {
     public void deleteSeance(Long id) {
         Seance seance = seanceRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Séance introuvable"));
-        verifierPasCommencee(seance, "annulée");
         seanceRepository.delete(seance);
     }
 
@@ -115,40 +136,6 @@ public class SeanceService {
         }
         return salleRepository.findById(salleId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Salle introuvable"));
-    }
-
-    // Une séance commencée ou terminée fait partie de l'historique : on n'y touche plus
-    private void verifierPasCommencee(Seance seance, String action) {
-        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Cette séance a déjà commencé ou est terminée : elle ne peut plus être " + action);
-        }
-    }
-
-    // Toutes les règles d'une séance, vérifiées à la création ET à la modification
-    private void verifierRegles(Seance seance) {
-        // RG-04 : pas de séance dans le passé
-        if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La séance ne peut pas être planifiée dans le passé");
-        }
-
-        // Un film ne peut pas être projeté avant sa date de sortie
-        LocalDate sortie = seance.getFilm().getReleaseDate();
-        if (sortie != null && seance.getDate().isBefore(sortie)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "« " + seance.getFilm().getTitle() + " » sort le " + sortie.format(FORMAT_DATE)
-                    + " : impossible de programmer une séance avant cette date");
-        }
-
-        // Pas de programmation à plus d'un an (évite les erreurs de saisie, ex. 2062 au lieu de 2026)
-        if (seance.getDate().isAfter(LocalDate.now().plusYears(1))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Une séance ne peut pas être programmée plus d'un an à l'avance");
-        }
-
-        // RG-03 : la salle ne doit pas être occupée
-        checkOverlapWithAnotherSeance(seance);
     }
 
     private void checkOverlapWithAnotherSeance(Seance seance) {

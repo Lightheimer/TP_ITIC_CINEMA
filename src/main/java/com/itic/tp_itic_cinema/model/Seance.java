@@ -42,7 +42,7 @@ public class Seance {
     public Seance() {
     }
 
-    public LocalDateTime getDateHeureDebut() {
+        public LocalDateTime getDateHeureDebut() {
         if (date == null || heure == null) {
             return null;
         }
