@@ -5,7 +5,9 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "seances")
@@ -24,9 +26,13 @@ public class Seance {
     @JoinColumn(name = "salle_id", nullable = false)
     private Salle salle;
 
-    @NotNull(message = "La date et l'heure de début sont obligatoires")
-    @Column(nullable = false)
-    private LocalDateTime dateHeureDebut;
+    @NotNull(message = "La date est obligatoire")
+    @Column(name = "date_debut", nullable = false)
+    private LocalDate date;
+
+    @NotNull(message = "L'heure est obligatoire")
+    @Column(name = "heure_debut", nullable = false)
+    private LocalTime heure;
 
     @NotNull(message = "Le tarif est obligatoire")
     @DecimalMin(value = "0.0", message = "Le tarif doit être positif")
@@ -36,11 +42,19 @@ public class Seance {
     public Seance() {
     }
 
-    public LocalDateTime getDateHeureFin() {
-        if (dateHeureDebut == null || film == null) {
+    public LocalDateTime getDateHeureDebut() {
+        if (date == null || heure == null) {
             return null;
         }
-        return dateHeureDebut.plusMinutes(film.getDuration() + 15L);
+        return LocalDateTime.of(date, heure);
+    }
+
+    public LocalDateTime getDateHeureFin() {
+        LocalDateTime debut = getDateHeureDebut();
+        if (debut == null || film == null) {
+            return null;
+        }
+        return debut.plusMinutes(film.getDuration() + 15L);
     }
 
     public Long getId() { return id; }
@@ -52,8 +66,11 @@ public class Seance {
     public Salle getSalle() { return salle; }
     public void setSalle(Salle salle) { this.salle = salle; }
 
-    public LocalDateTime getDateHeureDebut() { return dateHeureDebut; }
-    public void setDateHeureDebut(LocalDateTime dateHeureDebut) { this.dateHeureDebut = dateHeureDebut; }
+    public LocalDate getDate() { return date; }
+    public void setDate(LocalDate date) { this.date = date; }
+
+    public LocalTime getHeure() { return heure; }
+    public void setHeure(LocalTime heure) { this.heure = heure; }
 
     public BigDecimal getTarif() { return tarif; }
     public void setTarif(BigDecimal tarif) { this.tarif = tarif; }

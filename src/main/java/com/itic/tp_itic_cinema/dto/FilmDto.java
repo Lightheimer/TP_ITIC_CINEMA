@@ -1,5 +1,6 @@
 package com.itic.tp_itic_cinema.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
@@ -15,6 +16,7 @@ public class FilmDto {
     private int duration;
 
     private String genre;
+    @JsonFormat(pattern = "yyyy-M-d")
     private LocalDate releaseDate;
     private String description;
 

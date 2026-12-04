@@ -56,7 +56,8 @@ public class SeanceService {
         Seance seance = new Seance();
         seance.setFilm(findFilm(dto.getFilmId()));
         seance.setSalle(findSalle(dto.getSalleId()));
-        seance.setDateHeureDebut(dto.getDateHeureDebut());
+        seance.setDate(dto.getDate());
+        seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
         if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
@@ -72,7 +73,8 @@ public class SeanceService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Séance introuvable"));
         seance.setFilm(findFilm(dto.getFilmId()));
         seance.setSalle(findSalle(dto.getSalleId()));
-        seance.setDateHeureDebut(dto.getDateHeureDebut());
+        seance.setDate(dto.getDate());
+        seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
         if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
@@ -125,7 +127,8 @@ public class SeanceService {
     private SeanceDto toDto(Seance seance) {
         SeanceDto dto = new SeanceDto();
         dto.setId(seance.getId());
-        dto.setDateHeureDebut(seance.getDateHeureDebut());
+        dto.setDate(seance.getDate());
+        dto.setHeure(seance.getHeure());
         dto.setDateHeureFin(seance.getDateHeureFin());
         dto.setTarif(seance.getTarif());
 
