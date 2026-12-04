@@ -1,7 +1,6 @@
 
 /// la c'est le fichier avec les appel backend
-// --- CONFIGURATION ---
-const API_BASE = "/api";
+const API_BASE = "/api/v1";
 // true c'est pour les donnees fictive que j'ai mis dans le fichier demo
 // false c'est pour le backend ( ce que tu fais )
 const MODE_DEMO = true;
@@ -36,9 +35,9 @@ async function requete(methode, chemin, corps) {
 function messageErreur(donnees, statut) {
     if (!donnees) return `Erreur ${statut}`;
     if (typeof donnees === "string") return donnees;
-    if (donnees.erreur) return donnees.erreur;     // format {"erreur": "..."}
-    if (donnees.message) return donnees.message;   // format par défaut de Spring
-    return Object.values(donnees).join(" | ");     // format validation {"champ": "message"}
+    if (donnees.erreur) return donnees.erreur;
+    if (donnees.message) return donnees.message;
+    return Object.values(donnees).join(" | ");
 }
 
 // ici je construit "?titre=dune&genre=Drame" en ignorant les filtres vides
@@ -51,26 +50,93 @@ function parametres(filtres) {
     return texte ? "?" + texte : "";
 }
 
+//  Traduction entre les noms du back et ceux du front
+const EQUIPEMENT_VERS_FRONT = { STANDARD: "Standard", THREE_D: "3D", IMAX: "IMAX", DOLBY_ATMOS: "Dolby Atmos" };
+const EQUIPEMENT_VERS_BACK  = { "Standard": "STANDARD", "3D": "THREE_D", "IMAX": "IMAX", "Dolby Atmos": "DOLBY_ATMOS" };
+
+// Film reçu du back vers film du front
+function filmVersFront(f) {
+    if (MODE_DEMO || !f) return f;
+    return {
+        id: f.id,
+        titre: f.title,
+        duree: f.duration,
+        genre: f.genre,
+        dateSortie: f.releaseDate,
+        synopsis: f.description,
+        realisateur: f.realisateur || [f.auteurNom, f.auteurLastName].filter(Boolean).join(" ")
+    };
+}
+
+// Film du front -> film envoyé au back
+function filmVersBack(f) {
+    if (MODE_DEMO) return f;
+    return {
+        title: f.titre,
+        duration: f.duree,
+        genre: f.genre,
+        releaseDate: f.dateSortie,
+        description: f.synopsis,
+        realisateur: f.realisateur
+    };
+}
+
+function salleVersFront(s) {
+    if (MODE_DEMO || !s) return s;
+    return { ...s, equipement: EQUIPEMENT_VERS_FRONT[s.equipement] || s.equipement };
+}
+
+function salleVersBack(s) {
+    if (MODE_DEMO) return s;
+    return { ...s, equipement: EQUIPEMENT_VERS_BACK[s.equipement] || s.equipement };
+}
+
+function seanceVersFront(s) {
+    if (MODE_DEMO || !s) return s;
+    return { ...s, filmTitre: s.filmTitle };
+}
+
+// Le back ne sait chercher que par un seul mot : je récupère tous les films
+// et je filtre moi-même par titre (contient) et par genre (égal).
+async function listerFilms(filtres) {
+    if (MODE_DEMO) return requete("GET", "/films" + parametres(filtres));
+    const films = (await requete("GET", "/films")).map(filmVersFront);
+    const titre = ((filtres && filtres.titre) || "").toLowerCase();
+    const genre = (filtres && filtres.genre) || "";
+    return films.filter(f => (f.titre || "").toLowerCase().includes(titre) && (!genre || f.genre === genre));
+}
+
+// Le back n'a pas d'adresse /dashboard : je calcule les chiffres à partir des 3 listes.
+async function calculerTableauDeBord() {
+    if (MODE_DEMO) return requete("GET", "/dashboard");
+    const [films, salles, seances] = await Promise.all([api.films.lister(), api.salles.lister(), api.seances.lister()]);
+    const maintenant = new Date();
+    const aVenir = seances.filter(s => new Date(s.dateHeureDebut) >= maintenant);
+    const aujourdHui = aVenir
+        .filter(s => new Date(s.dateHeureDebut).toDateString() === maintenant.toDateString())
+        .sort((a, b) => new Date(a.dateHeureDebut) - new Date(b.dateHeureDebut));
+    return { nbFilms: films.length, nbSalles: salles.length, nbSeances: aVenir.length, prochainesSeances: aujourdHui };
+}
+
 const api = {
     films: {
-        lister: filtres => requete("GET", "/films" + parametres(filtres)),
-        detail: id => requete("GET", `/films/${id}`),
-        creer: film => requete("POST", "/films", film),
-        modifier: (id, film) => requete("PUT", `/films/${id}`, film),
+        lister: filtres => listerFilms(filtres),
+        detail: async id => filmVersFront(await requete("GET", `/films/${id}`)),
+        creer: async film => filmVersFront(await requete("POST", "/films", filmVersBack(film))),
+        modifier: async (id, film) => filmVersFront(await requete("PUT", `/films/${id}`, filmVersBack(film))),
         supprimer: id => requete("DELETE", `/films/${id}`)
     },
     salles: {
-        lister: () => requete("GET", "/salles"),
-        creer: salle => requete("POST", "/salles", salle),
-        modifier: (id, salle) => requete("PUT", `/salles/${id}`, salle),
+        lister: async () => (await requete("GET", "/salles")).map(salleVersFront),
+        creer: async salle => salleVersFront(await requete("POST", "/salles", salleVersBack(salle))),
+        modifier: async (id, salle) => salleVersFront(await requete("PUT", `/salles/${id}`, salleVersBack(salle))),
         supprimer: id => requete("DELETE", `/salles/${id}`)
     },
     seances: {
-        lister: filtres => requete("GET", "/seances" + parametres(filtres)),
-        creer: seance => requete("POST", "/seances", seance),
-        modifier: (id, seance) => requete("PUT", `/seances/${id}`, seance),
+        lister: async filtres => (await requete("GET", "/seances" + parametres(filtres))).map(seanceVersFront),
+        creer: async seance => seanceVersFront(await requete("POST", "/seances", seance)),
+        modifier: async (id, seance) => seanceVersFront(await requete("PUT", `/seances/${id}`, seance)),
         supprimer: id => requete("DELETE", `/seances/${id}`)
     },
-    dashboard: () => requete("GET", "/dashboard")
+    dashboard: () => calculerTableauDeBord()
 };
-
