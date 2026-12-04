@@ -18,7 +18,7 @@ const DEMO = (() => {
         { id: 2, titre: "Le Comte de Monte-Cristo", realisateur: "Alexandre de La Patellière", duree: 178, genre: "Aventure", dateSortie: "2024-06-28", synopsis: "Trahi et emprisonné à tort, Edmond Dantès prépare une vengeance méthodique." },
         { id: 3, titre: "Vice-Versa 2", realisateur: "Kelsey Mann", duree: 96, genre: "Animation", dateSortie: "2024-06-19", synopsis: "De nouvelles émotions s'installent dans la tête de Riley, devenue adolescente." },
         { id: 4, titre: "Anatomie d'une chute", realisateur: "Justine Triet", duree: 151, genre: "Drame", dateSortie: "2023-08-23", synopsis: "Une écrivaine est soupçonnée de la mort de son mari, retrouvé au pied de leur chalet." },
-        { id: 5, titre: "Un p'tit truc en plus", realisateur: "Artus", duree: 99, genre: "Comédie", dateSortie: "2024-05-01", synopsis: "Deux fuyards se cachent dans une colonie de vacances pour adultes en situation de handicap." }
+        { id: 5, titre: "Un p'tit truc en plus", realisateur: "Artus", duree: 99, genre: "Comédie", dateSortie: "2024-05-01", synopsis: "Deux fuyards se cachent dans une colonie de vacances pour adultes en situation de handicap." },
     ];
     const salles = [
         { id: 1, nom: "Grande Salle", capacite: 300, equipement: "IMAX" },
