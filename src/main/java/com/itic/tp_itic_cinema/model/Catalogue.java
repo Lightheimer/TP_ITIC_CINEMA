@@ -2,7 +2,6 @@ package com.itic.tp_itic_cinema.model;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,9 +15,6 @@ public class Catalogue {
     @OneToMany(mappedBy = "catalogue", fetch = FetchType.EAGER)
     private List<Film> films = new ArrayList<>();
 
-    @Column(nullable = false, unique = true)
-    private LocalDate forDate;
-
     public Catalogue() {
     }
 
@@ -27,7 +23,4 @@ public class Catalogue {
 
     public List<Film> getFilms() { return films; }
     public void setFilms(List<Film> films) { this.films = films; }
-
-    public LocalDate getForDate() { return forDate; }
-    public void setForDate(LocalDate forDate) { this.forDate = forDate; }
 }

@@ -28,8 +28,7 @@ public class Film {
 
     private String description;
 
-    @ManyToOne
-    private Auteur auteur;
+    private String auteur;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @ManyToOne
@@ -56,8 +55,8 @@ public class Film {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
-    public Auteur getAuteur() { return auteur; }
-    public void setAuteur(Auteur auteur) { this.auteur = auteur; }
+    public String getAuteur() { return auteur; }
+    public void setAuteur(String auteur) { this.auteur = auteur; }
 
     public Catalogue getCatalogue() { return catalogue; }
     public void setCatalogue(Catalogue catalogue) { this.catalogue = catalogue; }

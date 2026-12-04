@@ -1,10 +1,8 @@
 package com.itic.tp_itic_cinema.service;
 
 import com.itic.tp_itic_cinema.dto.FilmDto;
-import com.itic.tp_itic_cinema.model.Auteur;
 import com.itic.tp_itic_cinema.model.Catalogue;
 import com.itic.tp_itic_cinema.model.Film;
-import com.itic.tp_itic_cinema.repository.AuteurRepository;
 import com.itic.tp_itic_cinema.repository.CatalogueRepository;
 import com.itic.tp_itic_cinema.repository.FilmRepository;
 import com.itic.tp_itic_cinema.repository.SeanceRepository;
@@ -19,16 +17,14 @@ import java.util.List;
 @Transactional
 public class FilmService {
     private final FilmRepository filmRepository;
-    private final AuteurRepository auteurRepository;
+
     private final CatalogueRepository catalogueRepository;
     private final SeanceRepository seanceRepository;
 
     public FilmService(FilmRepository filmRepository,
-                       AuteurRepository auteurRepository,
                        CatalogueRepository catalogueRepository,
                        SeanceRepository seanceRepository) {
         this.filmRepository = filmRepository;
-        this.auteurRepository = auteurRepository;
         this.catalogueRepository = catalogueRepository;
         this.seanceRepository = seanceRepository;
     }
@@ -92,12 +88,10 @@ public class FilmService {
         film.setReleaseDate(dto.getReleaseDate());
         film.setDescription(dto.getDescription());
 
-        if (dto.getAuteurId() != null) {
-            Auteur auteur = auteurRepository.findById(dto.getAuteurId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Auteur introuvable"));
-            film.setAuteur(auteur);
+        if (dto.getAuteur() != null) {
+            film.setAuteur(dto.getAuteur());
         }
-        if (dto.getCatalogueId() != null) {
+        if (dto.getCatalogueId() != null && dto.getCatalogueId() > 0) {
             Catalogue catalogue = catalogueRepository.findById(dto.getCatalogueId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Catalogue introuvable"));
             film.setCatalogue(catalogue);
@@ -114,11 +108,8 @@ public class FilmService {
         dto.setReleaseDate(film.getReleaseDate());
         dto.setDescription(film.getDescription());
 
-        if (film.getAuteur() != null) {
-            dto.setAuteurId(film.getAuteur().getId());
-            dto.setAuteurNom(film.getAuteur().getNom());
-            dto.setAuteurLastName(film.getAuteur().getPrenom());
-        }
+        dto.setAuteur(film.getAuteur());
+
         if (film.getCatalogue() != null) {
             dto.setCatalogueId(film.getCatalogue().getId());
         }

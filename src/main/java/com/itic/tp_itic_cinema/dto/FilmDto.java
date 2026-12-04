@@ -20,9 +20,7 @@ public class FilmDto {
     private LocalDate releaseDate;
     private String description;
 
-    private Long auteurId;
-    private String auteurNom;
-    private String auteurLastName;
+    private String auteur;
     private Long catalogueId;
 
     public Long getId() { return id; }
@@ -43,14 +41,8 @@ public class FilmDto {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
-    public Long getAuteurId() { return auteurId; }
-    public void setAuteurId(Long auteurId) { this.auteurId = auteurId; }
-
-    public String getAuteurNom() { return auteurNom; }
-    public void setAuteurNom(String auteurNom) { this.auteurNom = auteurNom; }
-
-    public String getAuteurLastName() { return auteurLastName; }
-    public void setAuteurLastName(String auteurLastName) { this.auteurLastName = auteurLastName; }
+    public String getAuteur() { return auteur; }
+    public void setAuteur(String auteur) { this.auteur = auteur; }
 
     public Long getCatalogueId() { return catalogueId; }
     public void setCatalogueId(Long catalogueId) { this.catalogueId = catalogueId; }
