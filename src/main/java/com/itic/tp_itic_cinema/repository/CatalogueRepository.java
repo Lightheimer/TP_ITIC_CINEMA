@@ -7,6 +7,4 @@ import java.time.LocalDate;
 
 public interface CatalogueRepository extends JpaRepository<Catalogue, Long> {
     Catalogue findByForDate(LocalDate forDate);
-
-    void deleteByForDate(LocalDate forDate);
 }

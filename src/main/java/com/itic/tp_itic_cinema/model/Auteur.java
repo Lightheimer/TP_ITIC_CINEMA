@@ -2,6 +2,7 @@ package com.itic.tp_itic_cinema.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,10 @@ public class Auteur {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Le nom de l'auteur est obligatoire")
+    @Column(nullable = false)
     private String nom;
+
     private String prenom;
     private String nationalite;
 
