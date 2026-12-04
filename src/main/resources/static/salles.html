@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Salles — Cinéma Lumière</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="salles">
+<header class="entete">
+    <div class="marque">Cinéma Lumière</div>
+    <nav id="menu"></nav>
+</header>
+
+<main class="conteneur">
+    <h1>Parc des salles</h1>
+
+    <section class="carte">
+        <h2 id="titre-formulaire">Ajouter une salle</h2>
+        <form id="form-salle" novalidate>
+            <input type="hidden" id="salle-id">
+            <div class="grille-formulaire">
+                <div>
+                    <label for="salle-nom">Nom ou numéro *</label>
+                    <input type="text" id="salle-nom" placeholder="ex. Salle Prestige" required>
+                </div>
+                <div>
+                    <label for="salle-capacite">Capacité (places) *</label>
+                    <input type="number" id="salle-capacite" min="1" required>
+                </div>
+                <div>
+                    <label for="salle-equipement">Équipement</label>
+                    <select id="salle-equipement"></select>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" id="btn-enregistrer">Ajouter la salle</button>
+                <button type="button" class="btn-secondaire" id="btn-annuler">Annuler</button>
+            </div>
+            <div id="erreur-salle" class="erreur-formulaire" hidden></div>
+        </form>
+    </section>
+
+    <section class="carte">
+        <h2>Salles du complexe</h2>
+        <table>
+            <thead>
+            <tr><th>Salle</th><th>Capacité</th><th>Équipement</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tableau-salles"></tbody>
+        </table>
+    </section>
+</main>
+
+<div id="notifications"></div>
+
+<script src="js/demo.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/salles.js"></script>
+</body>
+</html>
