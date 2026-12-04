@@ -1,10 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Films — Cinéma Lumière</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-page="films">
+<header class="entete">
+    <div class="marque"> Cinéma Lumière</div>
+    <nav id="menu"></nav>
+</header>
 
+<main class="conteneur">
+    <h1>Catalogue des films</h1>
+
+    <section class="carte">
+        <h2 id="titre-formulaire">Ajouter un film</h2>
+        <form id="form-film" novalidate>
+            <input type="hidden" id="film-id">
+            <div class="grille-formulaire">
+                <div>
+                    <label for="film-titre">Titre *</label>
+                    <input type="text" id="film-titre" required>
+                </div>
+                <div>
+                    <label for="film-realisateur">Réalisateur</label>
+                    <input type="text" id="film-realisateur">
+                </div>
+                <div>
+                    <label for="film-duree">Durée (minutes) *</label>
+                    <input type="number" id="film-duree" min="1" required>
+                </div>
+                <div>
+                    <label for="film-genre">Genre</label>
+                    <select id="film-genre"></select>
+                </div>
+                <div>
+                    <label for="film-date">Date de sortie</label>
+                    <input type="date" id="film-date">
+                </div>
+                <div class="pleine-largeur">
+                    <label for="film-synopsis">Synopsis</label>
+                    <textarea id="film-synopsis"></textarea>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" id="btn-enregistrer">Ajouter le film</button>
+                <button type="button" class="btn-secondaire" id="btn-annuler">Annuler</button>
+            </div>
+            <div id="erreur-film" class="erreur-formulaire" hidden></div>
+        </form>
+    </section>
+
+    <section class="carte">
+        <h2>Rechercher</h2>
+        <form id="form-recherche" class="grille-formulaire">
+            <input type="text" id="recherche-titre" placeholder="Titre du film…">
+            <select id="recherche-genre"></select>
+            <div class="actions">
+                <button type="submit">Rechercher</button>
+                <button type="button" class="btn-secondaire" id="btn-tout">Tout afficher</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="grille-films" class="grille-films"></section>
+
+    <dialog id="detail-film">
+        <div id="detail-contenu"></div>
+        <form method="dialog" class="actions" style="margin-top:16px">
+            <button>Fermer</button>
+        </form>
+    </dialog>
+</main>
+
+<div id="notifications"></div>
+
+<script src="js/demo.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/films.js"></script>
 </body>
 </html>
+
