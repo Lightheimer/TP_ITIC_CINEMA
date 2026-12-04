@@ -3,7 +3,7 @@
 const API_BASE = "/api/v1";
 // true c'est pour les donnees fictive que j'ai mis dans le fichier demo
 // false c'est pour le backend ( ce que tu fais )
-const MODE_DEMO = true;
+const MODE_DEMO = false;
 
 // ici jenvoie une requete et retourn le json. En cas d'erreur, lance une Error avec un message lisible.
 async function requete(methode, chemin, corps) {
@@ -36,6 +36,7 @@ function messageErreur(donnees, statut) {
     if (!donnees) return `Erreur ${statut}`;
     if (typeof donnees === "string") return donnees;
     if (donnees.erreur) return donnees.erreur;
+    if (Array.isArray(donnees.errors) && donnees.errors.length) return donnees.errors.map(e => e.defaultMessage).join(" | ");
     if (donnees.message) return donnees.message;
     return Object.values(donnees).join(" | ");
 }
@@ -50,11 +51,22 @@ function parametres(filtres) {
     return texte ? "?" + texte : "";
 }
 
-//  Traduction entre les noms du back et ceux du front
 const EQUIPEMENT_VERS_FRONT = { STANDARD: "Standard", THREE_D: "3D", IMAX: "IMAX", DOLBY_ATMOS: "Dolby Atmos" };
 const EQUIPEMENT_VERS_BACK  = { "Standard": "STANDARD", "3D": "THREE_D", "IMAX": "IMAX", "Dolby Atmos": "DOLBY_ATMOS" };
 
-// Film reçu du back vers film du front
+function dateIso(d) {
+    if (!d) return d;
+    const [a, m, j] = String(d).split("-");
+    return `${a}-${m.padStart(2, "0")}-${j.padStart(2, "0")}`;
+}
+
+function heureComplete(h) {
+    if (!h) return h;
+    const morceaux = String(h).split(":");
+    while (morceaux.length < 3) morceaux.push("00");
+    return morceaux.map(x => x.padStart(2, "0")).join(":");
+}
+
 function filmVersFront(f) {
     if (MODE_DEMO || !f) return f;
     return {
@@ -62,13 +74,13 @@ function filmVersFront(f) {
         titre: f.title,
         duree: f.duration,
         genre: f.genre,
-        dateSortie: f.releaseDate,
+        dateSortie: dateIso(f.releaseDate),
         synopsis: f.description,
-        realisateur: f.realisateur || [f.auteurNom, f.auteurLastName].filter(Boolean).join(" ")
+        realisateur: f.auteur,
+        catalogueId: f.catalogueId
     };
 }
 
-// Film du front -> film envoyé au back
 function filmVersBack(f) {
     if (MODE_DEMO) return f;
     return {
@@ -77,7 +89,8 @@ function filmVersBack(f) {
         genre: f.genre,
         releaseDate: f.dateSortie,
         description: f.synopsis,
-        realisateur: f.realisateur
+        auteur: f.realisateur,
+        catalogueId: f.catalogueId
     };
 }
 
@@ -93,11 +106,30 @@ function salleVersBack(s) {
 
 function seanceVersFront(s) {
     if (MODE_DEMO || !s) return s;
-    return { ...s, filmTitre: s.filmTitle };
+    return {
+        id: s.id,
+        filmId: s.filmId,
+        filmTitre: s.filmTitle,
+        salleId: s.salleId,
+        salleNom: s.salleNom,
+        dateHeureDebut: `${dateIso(s.date)}T${heureComplete(s.heure)}`,
+        dateHeureFin: s.dateHeureFin,
+        tarif: s.tarif
+    };
 }
 
-// Le back ne sait chercher que par un seul mot : je récupère tous les films
-// et je filtre moi-même par titre (contient) et par genre (égal).
+function seanceVersBack(s) {
+    if (MODE_DEMO) return s;
+    const [date, heure] = String(s.dateHeureDebut).split("T");
+    return {
+        filmId: s.filmId,
+        salleId: s.salleId,
+        date: date,
+        heure: heureComplete(heure),
+        tarif: s.tarif
+    };
+}
+
 async function listerFilms(filtres) {
     if (MODE_DEMO) return requete("GET", "/films" + parametres(filtres));
     const films = (await requete("GET", "/films")).map(filmVersFront);
@@ -106,16 +138,44 @@ async function listerFilms(filtres) {
     return films.filter(f => (f.titre || "").toLowerCase().includes(titre) && (!genre || f.genre === genre));
 }
 
-// Le back n'a pas d'adresse /dashboard : je calcule les chiffres à partir des 3 listes.
+async function modifierFilm(id, film) {
+    if (MODE_DEMO) return requete("PUT", `/films/${id}`, film);
+    const actuel = await requete("GET", `/films/${id}`);
+    const corps = { ...filmVersBack(film), catalogueId: actuel.catalogueId };
+    return filmVersFront(await requete("PUT", `/films/${id}`, corps));
+}
+
+async function listerFilmsDuCatalogue() {
+    if (MODE_DEMO) return requete("GET", "/films");
+    try {
+        const catalogue = await requete("GET", "/catalogues");
+        return (catalogue.films || []).map(filmVersFront);
+    } catch (e) {
+        if (e.message === "Catalogue introuvable") return [];
+        throw e;
+    }
+}
+
+async function ajouterFilmAuCatalogue(filmId) {
+    if (MODE_DEMO) return null;
+    try {
+        return await requete("POST", `/catalogues/add-film/${filmId}`);
+    } catch (e) {
+        if (e.message !== "Catalogue introuvable") throw e;
+        await requete("POST", "/catalogues");
+        return requete("POST", `/catalogues/add-film/${filmId}`);
+    }
+}
+
 async function calculerTableauDeBord() {
     if (MODE_DEMO) return requete("GET", "/dashboard");
-    const [films, salles, seances] = await Promise.all([api.films.lister(), api.salles.lister(), api.seances.lister()]);
+    const [catalogue, salles, seances] = await Promise.all([api.catalogue.lister(), api.salles.lister(), api.seances.lister()]);
     const maintenant = new Date();
     const aVenir = seances.filter(s => new Date(s.dateHeureDebut) >= maintenant);
     const aujourdHui = aVenir
         .filter(s => new Date(s.dateHeureDebut).toDateString() === maintenant.toDateString())
         .sort((a, b) => new Date(a.dateHeureDebut) - new Date(b.dateHeureDebut));
-    return { nbFilms: films.length, nbSalles: salles.length, nbSeances: aVenir.length, prochainesSeances: aujourdHui };
+    return { nbFilms: catalogue.length, nbSalles: salles.length, nbSeances: aVenir.length, prochainesSeances: aujourdHui };
 }
 
 const api = {
@@ -123,8 +183,13 @@ const api = {
         lister: filtres => listerFilms(filtres),
         detail: async id => filmVersFront(await requete("GET", `/films/${id}`)),
         creer: async film => filmVersFront(await requete("POST", "/films", filmVersBack(film))),
-        modifier: async (id, film) => filmVersFront(await requete("PUT", `/films/${id}`, filmVersBack(film))),
+        modifier: (id, film) => modifierFilm(id, film),
         supprimer: id => requete("DELETE", `/films/${id}`)
+    },
+    catalogue: {
+        lister: () => listerFilmsDuCatalogue(),
+        ajouter: filmId => ajouterFilmAuCatalogue(filmId),
+        retirer: filmId => MODE_DEMO ? null : requete("DELETE", `/catalogues/films/${filmId}`)
     },
     salles: {
         lister: async () => (await requete("GET", "/salles")).map(salleVersFront),
@@ -134,8 +199,8 @@ const api = {
     },
     seances: {
         lister: async filtres => (await requete("GET", "/seances" + parametres(filtres))).map(seanceVersFront),
-        creer: async seance => seanceVersFront(await requete("POST", "/seances", seance)),
-        modifier: async (id, seance) => seanceVersFront(await requete("PUT", `/seances/${id}`, seance)),
+        creer: async seance => seanceVersFront(await requete("POST", "/seances", seanceVersBack(seance))),
+        modifier: async (id, seance) => seanceVersFront(await requete("PUT", `/seances/${id}`, seanceVersBack(seance))),
         supprimer: id => requete("DELETE", `/seances/${id}`)
     },
     dashboard: () => calculerTableauDeBord()
