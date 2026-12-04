@@ -54,15 +54,23 @@ public class SeanceService {
     @Transactional
     public SeanceDto CreateSeance(SeanceDto dto) {
         Seance seance = new Seance();
-        seance.setFilm(findFilm(dto.getFilmId()));
+        var film = findFilm(dto.getFilmId());
+
+
         seance.setSalle(findSalle(dto.getSalleId()));
         seance.setDate(dto.getDate());
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
+        if (film.getReleaseDate().isBefore(seance.getDateHeureDebut().toLocalDate()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée avant la sortie du film");
+
         if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La séance ne peut pas être planifiée dans le passé");
+
+        seance.setFilm(film);
         checkOverlapWithAnotherSeance(seance);
         return toDto(seanceRepository.save(seance));
     }
@@ -71,16 +79,22 @@ public class SeanceService {
     public SeanceDto updateSeance(Long id, SeanceDto dto) {
         Seance seance = seanceRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Séance introuvable"));
-        seance.setFilm(findFilm(dto.getFilmId()));
+        var film = findFilm(dto.getFilmId());
+
         seance.setSalle(findSalle(dto.getSalleId()));
         seance.setDate(dto.getDate());
         seance.setHeure(dto.getHeure());
         seance.setTarif(dto.getTarif());
 
+        if (film.getReleaseDate().isBefore(seance.getDateHeureDebut().toLocalDate()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La séance ne peut pas être planifiée avant la sortie du film");
+
         if (!seance.getDateHeureDebut().isAfter(LocalDateTime.now()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La séance ne peut pas être planifiée dans le passé");
 
+        seance.setFilm(film);
         checkOverlapWithAnotherSeance(seance);
 
         return toDto(seanceRepository.save(seance));
