@@ -8,7 +8,6 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "films")
-
 public class Film {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,4 +28,7 @@ public class Film {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Auteur auteur;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Catalogue catalogue;
 }

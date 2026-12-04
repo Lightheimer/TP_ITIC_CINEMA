@@ -14,19 +14,20 @@ public class FilmService {
         this.filmRepository = filmRepository;
     }
 
-    public List<Film> findAll(){
+    public List<Film> findAll() {
         return filmRepository.findAll();
     }
 
-    public Film findById(Long id){
+    public Film findById(Long id) {
         return filmRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Film not found with id: " + id));
     }
 
-    public Film findByTitleOrGenre(String title, String genre){
-        return filmRepository.findByTitleOrGenre(title, genre)
+    public Film findByTitleOrGenre(String titleOrGenre) {
+        return filmRepository.findByTitleOrGenre(titleOrGenre, titleOrGenre)
                 .orElseThrow(()
                         -> new RuntimeException("Film not found " +
-                                                "with title: " + title + " and genrate: " + genre));
+                                                "with title: " + titleOrGenre)
+                );
     }
 }
