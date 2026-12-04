@@ -37,7 +37,8 @@ function messageErreur(donnees, statut) {
     if (typeof donnees === "string") return donnees;
     if (donnees.erreur) return donnees.erreur;
     if (donnees.message) return donnees.message;
-    return Object.values(donnees).join(" | ");     /
+    return Object.values(donnees).join(" | ");
+}
 
 // ici je construit "?titre=dune&genre=Drame" en ignorant les filtres vides
 function parametres(filtres) {
