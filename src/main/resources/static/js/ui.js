@@ -3,6 +3,7 @@
 const PAGES = [
     { id: "dashboard", href: "index.html", libelle: "Tableau de bord" },
     { id: "films", href: "films.html", libelle: "Films" },
+    { id: "catalogue", href: "catalogue.html", libelle: "Catalogue" },
     { id: "salles", href: "salles.html", libelle: "Salles" },
     { id: "seances", href: "seances.html", libelle: "Séances" }
 ];

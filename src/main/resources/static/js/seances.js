@@ -1,5 +1,6 @@
 
 let films = [];
+let catalogue = [];
 let salles = [];
 let seancesAffichees = [];
 
@@ -22,8 +23,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 async function chargerListes() {
     try {
-        [films, salles] = await Promise.all([api.films.lister(), api.salles.lister()]);
-        remplirSelect("seance-film", films, f => f.id, f => `${f.titre} (${formaterDuree(f.duree)})`, "-- Choisir un film --");
+        [films, catalogue, salles] = await Promise.all([api.films.lister(), api.catalogue.lister(), api.salles.lister()]);
+        remplirSelect("seance-film", catalogue, f => f.id, f => `${f.titre} (${formaterDuree(f.duree)})`, "-- Choisir un film du catalogue --");
         remplirSelect("seance-salle", salles, s => s.id, s => `${s.nom} — ${s.capacite} places`, "-- Choisir une salle --");
         remplirSelect("filtre-film", films, f => f.id, f => f.titre, "Tous les films");
         remplirSelect("filtre-salle", salles, s => s.id, s => s.nom, "Toutes les salles");

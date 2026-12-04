@@ -38,10 +38,14 @@ function afficherFilms(films) {
     grille.innerHTML = films.map(f => `
         <article class="carte-film">
             <span class="badge">${echapper(f.genre || "Sans genre")}</span>
+            ${f.catalogueId ? `<span class="badge">Au catalogue</span>` : ""}
             <h3>${echapper(f.titre)}</h3>
             <p class="meta">${echapper(f.realisateur || "Réalisateur non renseigné")} · ${formaterDuree(f.duree)} · ${f.dateSortie ? f.dateSortie.slice(0, 4) : "—"}</p>
             <p class="synopsis">${echapper(f.synopsis || "")}</p>
             <div class="actions">
+                ${f.catalogueId
+                    ? `<button class="btn-secondaire btn-petit" onclick="retirerDuCatalogue(${f.id})">Retirer du catalogue</button>`
+                    : `<button class="btn-petit" onclick="ajouterAuCatalogue(${f.id})">Ajouter au catalogue</button>`}
                 <button class="btn-secondaire btn-petit" onclick="voirFilm(${f.id})">Détail</button>
                 <button class="btn-secondaire btn-petit" onclick="preparerModification(${f.id})">Modifier</button>
                 <button class="btn-danger btn-petit" onclick="supprimerFilm(${f.id})">Supprimer</button>
@@ -113,7 +117,7 @@ async function enregistrerFilm(event) {
             notifier("Film modifié.");
         } else {
             await api.films.creer(film);
-            notifier("Film ajouté au catalogue.");
+            notifier("Film ajouté à la liste.");
         }
         reinitialiserFormulaire();
         chargerFilms();
@@ -124,12 +128,34 @@ async function enregistrerFilm(event) {
 
 async function supprimerFilm(id) {
     const f = filmsAffiches.find(x => x.id === id);
-    if (!confirmer(`Retirer « ${f ? f.titre : "ce film"} » du catalogue ?`)) return;
+    if (!confirmer(`Supprimer « ${f ? f.titre : "ce film"} » de la liste des films ?`)) return;
     try {
         await api.films.supprimer(id);
-        notifier("Film retiré du catalogue.");
+        notifier("Film supprimé.");
         chargerFilms();
     } catch (e) {
         notifier(e.message, "erreur"); // RG-05 : refus si le film a des séances
+    }
+}
+
+async function ajouterAuCatalogue(id) {
+    try {
+        await api.catalogue.ajouter(id);
+        notifier("Film ajouté au catalogue.");
+        chargerFilms();
+    } catch (e) {
+        notifier(e.message, "erreur");
+    }
+}
+
+async function retirerDuCatalogue(id) {
+    const f = filmsAffiches.find(x => x.id === id);
+    if (!confirmer(`Retirer « ${f ? f.titre : "ce film"} » du catalogue ?`)) return;
+    try {
+        await api.catalogue.retirer(id);
+        notifier("Film retiré du catalogue.");
+        chargerFilms();
+    } catch (e) {
+        notifier(e.message, "erreur");
     }
 }
