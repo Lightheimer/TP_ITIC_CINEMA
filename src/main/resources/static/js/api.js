@@ -32,7 +32,7 @@ async function requete(methode, chemin, corps) {
     return donnees;
 }
 
-// Transforme la réponse d'erreur du back en une phrase
+// iic je peaufine la reponse du backend pour la rendre plus jolie et comprehensible avec une phrase
 function messageErreur(donnees, statut) {
     if (!donnees) return `Erreur ${statut}`;
     if (typeof donnees === "string") return donnees;
@@ -41,7 +41,7 @@ function messageErreur(donnees, statut) {
     return Object.values(donnees).join(" | ");     // format validation {"champ": "message"}
 }
 
-// Construit "?titre=dune&genre=Drame" en ignorant les filtres vides
+// ici je construit "?titre=dune&genre=Drame" en ignorant les filtres vides
 function parametres(filtres) {
     const p = new URLSearchParams();
     for (const [cle, valeur] of Object.entries(filtres || {})) {
