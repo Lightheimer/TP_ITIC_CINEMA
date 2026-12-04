@@ -98,8 +98,16 @@ public class SeanceService {
         if (filmId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Film introuvable");
         }
-        return filmRepository.findById(filmId)
+
+        Film film = filmRepository.findById(filmId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film introuvable"));
+
+
+        if (film.getCatalogue() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Le film doit être ajouté au catalogue avant de programmer une séance");
+        }
+        return film;
     }
 
     private Salle findSalle(Long salleId) {
