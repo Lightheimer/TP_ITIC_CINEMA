@@ -51,6 +51,6 @@ public class GestionErreurs {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> conflitBase(DataIntegrityViolationException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erreur",
-                "Enregistrement impossible : cette donnée existe déjà ou est encore utilisée"));
+                "Description trop longue ( Seulement 255 caracteres autorisés)"));
     }
 }

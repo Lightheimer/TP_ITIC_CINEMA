@@ -109,10 +109,15 @@ async function enregistrerFilm(event) {
     };
 
     // RG-01, vérifiée aussi côté front pour un retour immédiat
-    if (!film.titre || film.duree <= 0) {
-        afficherErreur("erreur-film", "Le titre est obligatoire et la durée doit être supérieure à 0 minute.");
+    if (!film.titre ) {
+        afficherErreur("erreur-film", "Le titre est obligatoire ");
         return;
     }
+    if (film.duree <= 0) {
+        afficherErreur("erreur-film", "la durée doit être supérieure à 0 minute.");
+        return;
+    }
+
     if (film.titre.length > 150) {
         afficherErreur("erreur-film", "Le titre ne doit pas dépasser 150 caractères.");
         return;
